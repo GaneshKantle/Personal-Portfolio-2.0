@@ -58,12 +58,6 @@ export default function AboutSection() {
               viewport={viewportOnce}
               transition={{ duration: 0.5, ease: easeOutExpo, delay: 0.06 }}
             />
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
-              I make little corners of the web that feel calm and quick,
-              mostly with React, TypeScript, and Java, for clients and for
-              curiosity. Lately I&apos;ve been exploring Web3 and wiring
-              interfaces up to the chain.
-            </p>
           </motion.div>
 
           <ul className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-10 xs:grid-cols-2 sm:mt-14 sm:gap-8 lg:grid-cols-4">

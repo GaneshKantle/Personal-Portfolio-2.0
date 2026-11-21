@@ -101,9 +101,8 @@ export default function Portrait() {
                 <span className="bg-[var(--sq-light)]" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col justify-center py-2 pr-2">
-                <span className="text-[0.9375rem] font-semibold leading-tight">Wanna see how I look?</span>
-                <span className="s-mono s-faint dock-sub">Photo, sealed</span>
-              </span>
+                <span className="text-[0.9375rem] font-semibold leading-tight">Beyond the browser</span>
+                  </span>
               <span className="flex shrink-0 items-center border-l border-[var(--line-strong)] bg-[var(--signal)] px-4 text-sm font-semibold text-[var(--paper)]">
                 Open
               </span>

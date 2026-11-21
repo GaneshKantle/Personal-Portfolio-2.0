@@ -83,9 +83,7 @@ export default function Stack() {
         <div className="flex flex-wrap items-end justify-between gap-4 pb-8 pt-6 md:pb-10 md:pt-8">
           <h2 id="stack-title" className="s-display s-title">
             The stack, <span className="s-serif">as source.</span>
-          </h2>
-          <p className="s-lede max-w-[34ch]">Everything I reach for, grouped the way I would write it.</p>
-        </div>
+          </h2>     </div>
 
         <div ref={panelRef} className="stack-panel">
           <div className="stack-bar">

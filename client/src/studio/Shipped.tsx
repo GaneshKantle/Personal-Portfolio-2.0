@@ -19,10 +19,6 @@ export default function Shipped() {
           <h2 id="ship-title" className="s-display s-title md:col-span-7">
             Built at <Mark>WI Thinkers</Mark>
           </h2>
-          <p className="s-lede md:col-span-5">
-            My day job. Every site here is production work I built as an AI Web Developer at WI Thinkers. Point at one
-            to preview it.
-          </p>
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">

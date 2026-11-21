@@ -29,9 +29,7 @@ export default function Opening() {
           <h2 id="opening-title" className="s-display s-title">
             About <Mark>me</Mark>
           </h2>
-          <p className="s-lede max-w-[36ch]">
-            I make little corners of the web that feel calm and quick. Scroll, and each chapter plays a move.
-          </p>
+        
         </div>
 
         <div className="about-grid">
