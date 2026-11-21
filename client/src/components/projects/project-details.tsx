@@ -188,7 +188,7 @@ export default function ProjectDetails() {
           >
             <h2 className="text-title mb-6 font-semibold text-foreground">Project Screenshots</h2>
             <p className="mx-auto max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Visual walkthrough of the key features and user interface
+              Screens from the running app.
             </p>
           </motion.div>
 
@@ -343,7 +343,7 @@ export default function ProjectDetails() {
           <Reveal className="mb-16 text-center">
             <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-6">Additional Resources</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Explore more about this project through documentation and related resources
+              Where to find the code and the running app.
             </p>
           </Reveal>
 
@@ -353,7 +353,7 @@ export default function ProjectDetails() {
                 href={project.documentationUrl}
                 icon="fas fa-book"
                 title="Documentation"
-                text="Comprehensive project documentation and setup guides"
+                text="Project documentation and setup guide"
                 delay={0}
               />
             )}
@@ -362,7 +362,7 @@ export default function ProjectDetails() {
               href={project.githubUrl}
               icon="fab fa-github"
               title="Source Code"
-              text="Browse the complete source code and contribute"
+              text="Full source code on GitHub"
               delay={0.1}
             />
             <ResourceLink

@@ -14,7 +14,7 @@ const experiences = [
     period: "July 2025 – Present",
     startDate: new Date(2025, 6, 7),
     description:
-      "Build and manage production websites from development through deployment. Successfully shipped 5 production sites so far — see Production Work below.",
+      "Build and manage production websites from development through deployment. Shipped 5 production sites so far (see Production Work below).",
     skills: [
       "WIX Studio",
       "MailChimp",

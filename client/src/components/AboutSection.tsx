@@ -13,7 +13,7 @@ const roles = [
   {
     mark: "W",
     title: "Web3 Explorer",
-    detail: "On-chain experiments · one careful step at a time",
+    detail: "On-chain experiments · Solidity & NFTs",
   },
   {
     mark: "T",
@@ -59,11 +59,10 @@ export default function AboutSection() {
               transition={{ duration: 0.5, ease: easeOutExpo, delay: 0.06 }}
             />
             <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
-              I make little corners of the web that feel calm and quick -
-              places people actually enjoy using. Mostly with React,
-              TypeScript, and Java, for clients and for curiosity. Lately
-              I&apos;ve been exploring Web3 - connecting interfaces to the
-              chain without losing that calm, careful feel.
+              I make little corners of the web that feel calm and quick,
+              mostly with React, TypeScript, and Java, for clients and for
+              curiosity. Lately I&apos;ve been exploring Web3 and wiring
+              interfaces up to the chain.
             </p>
           </motion.div>
 

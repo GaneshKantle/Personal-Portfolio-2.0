@@ -76,22 +76,22 @@ function WindowChrome({
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2 border-b border-black/[0.06] bg-[#EEF1F5] px-3 py-2 sm:px-3.5 sm:py-2.5 dark:border-border dark:bg-muted/60">
-        <div className="flex shrink-0 gap-1">
+      <div className="flex shrink-0 items-center gap-2 border-b border-black/[0.06] bg-[#EEF1F5] px-2.5 py-1.5 xs:px-3 xs:py-2 lg:px-3.5 lg:py-2.5 dark:border-border dark:bg-muted/60">
+        <div className="hidden shrink-0 gap-1 xs:flex">
           <span className="h-2 w-2 rounded-full bg-[#FF5F57]/90" />
           <span className="h-2 w-2 rounded-full bg-[#FEBC2E]/90" />
           <span className="h-2 w-2 rounded-full bg-[#28C840]/90" />
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-black/[0.06] bg-white px-2.5 py-1 dark:border-border dark:bg-background">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-          <span className="truncate font-mono text-xs text-slate-500 dark:text-muted-foreground">
+          <span className="truncate font-mono text-[10px] text-slate-500 xs:text-xs dark:text-muted-foreground">
             {host}
           </span>
         </div>
       </div>
 
       <div
-        className={`relative flex min-h-0 flex-1 flex-col justify-between bg-white px-4 py-3.5 dark:bg-card sm:px-5 sm:py-4 ${
+        className={`relative flex min-h-0 flex-1 flex-col justify-between bg-white px-3 py-2.5 dark:bg-card xs:px-4 xs:py-3 lg:px-5 lg:py-4 ${
           featured ? "sm:px-6 sm:py-5" : ""
         }`}
       >
@@ -111,7 +111,7 @@ function WindowChrome({
             {site.title}
           </h3>
           <p
-            className={`mt-1 line-clamp-2 text-slate-600 dark:text-muted-foreground ${
+            className={`mt-1 hidden text-slate-600 dark:text-muted-foreground xs:line-clamp-2 [@media(max-height:820px)]:line-clamp-1 ${
               featured ? "text-xs sm:text-sm" : "text-xs"
             }`}
           >
@@ -119,13 +119,14 @@ function WindowChrome({
           </p>
         </div>
 
-        <div className="relative mt-2 flex items-center justify-between gap-2 sm:mt-3">
-          <span className="truncate font-mono text-xs text-slate-500 dark:text-muted-foreground">
-            {host}
+        <div className="relative mt-2 hidden items-center justify-between gap-2 sm:mt-3 sm:flex [@media(max-height:860px)]:hidden">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            Live
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white dark:text-primary-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white transition-transform group-hover:translate-x-0.5 dark:text-primary-foreground">
             Open
-            <i className="fas fa-arrow-up-right text-[10px]" />
+            <i className="fas fa-arrow-up-right text-[10px]" aria-hidden="true" />
           </span>
         </div>
       </div>
@@ -208,8 +209,9 @@ function LiveWindows({
   className: string;
   style: { opacity: MotionValue<number> };
 }) {
+  const pointerEvents = useTransform(style.opacity, (v) => (v > 0.4 ? "auto" : "none"));
   return (
-    <motion.div className={className} style={style}>
+    <motion.div className={className} style={{ ...style, pointerEvents }}>
       {productionSites.map((site, i) => (
         <div key={site.url} className="min-h-0">
           <AnimatedLiveWindow
@@ -283,10 +285,10 @@ function StaticDock() {
       <DotPattern />
       <div className="page-shell relative z-10">
         <div className="mb-10 sm:mb-14">
-          <ProductionHeading subtitle="Live products shipped at WI Thinkers — open any window." />
+          <ProductionHeading subtitle={`${productionSites.length} live products shipped end to end. Open any window.`} />
         </div>
 
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 3xl:max-w-7xl">
+        <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
           {productionSites.map((site, i) => (
             <div key={site.url} className="min-h-[9rem] sm:min-h-[10rem]">
               <StaticLiveWindow site={site} index={i} />
@@ -469,36 +471,36 @@ function IdePanel({
   );
 }
 
-function useIsMdUp() {
-  const [isMd, setIsMd] = useState(false);
+function useMediaQuery(query: string, initial = false) {
+  const [matches, setMatches] = useState(initial);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsMd(mq.matches);
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
+  }, [query]);
 
-  return isMd;
+  return matches;
 }
 
 function CompileStage({ progress }: { progress: MotionValue<number> }) {
   const [hovered, setHovered] = useState<number | null>(null);
-  const isMd = useIsMdUp();
+  const isLg = useMediaQuery("(min-width: 1024px)");
 
   const progressWidth = useTransform(progress, [0, 1], ["0%", "100%"]);
   const windowsOpacity = useTransform(progress, [0.48, 0.56], [0, 1]);
-  const mobileIdeOpacity = useTransform(
+  const stackedIdeOpacity = useTransform(
     progress,
-    [0, 0.06, 0.48, 0.58],
+    [0, 0.06, 0.48, 0.56],
     [0, 1, 1, 0]
   );
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-background">
       <DotPattern />
-      <div className="relative z-10 shrink-0 px-3 pt-16 sm:px-4 sm:pt-20 md:px-6 lg:px-8">
+      <div className="relative z-10 shrink-0 px-[var(--page-gutter)] pt-[calc(var(--nav-offset)+0.75rem)]">
         <ProductionHeading
           compact
           subtitle="Scroll to write, deploy, and materialize live products."
@@ -511,14 +513,14 @@ function CompileStage({ progress }: { progress: MotionValue<number> }) {
         </div>
       </div>
 
-      {isMd ? (
-        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-3 px-4 pb-4 pt-3 3xl:max-w-7xl lg:gap-4 lg:px-8 lg:pb-5">
-          <div className="h-full w-[32%] min-h-0 shrink-0 lg:w-[34%]">
+      {isLg ? (
+        <div className="page-shell relative z-10 flex min-h-0 flex-1 gap-4 pb-5 pt-4 2xl:gap-5 2xl:pb-6">
+          <div className="h-full w-[30%] min-h-0 shrink-0 2xl:w-[28%]">
             <IdePanel progress={progress} />
           </div>
 
           <LiveWindows
-            className="grid h-full min-h-0 min-w-0 flex-1 grid-cols-3 grid-rows-3 gap-2.5 lg:gap-3"
+            className="grid h-full min-h-0 min-w-0 flex-1 grid-cols-3 grid-rows-4 gap-3 xl:grid-cols-4 xl:grid-rows-3"
             style={{ opacity: windowsOpacity }}
             progress={progress}
             hovered={hovered}
@@ -526,16 +528,16 @@ function CompileStage({ progress }: { progress: MotionValue<number> }) {
           />
         </div>
       ) : (
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3 pb-4 pt-2">
+        <div className="relative z-10 min-h-0 flex-1 px-[var(--page-gutter)] pb-3 pt-3 sm:pb-4">
           <motion.div
-            className="mb-2 h-[28%] min-h-0 shrink-0"
-            style={{ opacity: mobileIdeOpacity }}
+            className="pointer-events-none absolute inset-x-[var(--page-gutter)] bottom-3 top-3 mx-auto max-w-2xl sm:bottom-4"
+            style={{ opacity: stackedIdeOpacity }}
           >
             <IdePanel progress={progress} />
           </motion.div>
 
           <LiveWindows
-            className="grid min-h-0 flex-1 grid-cols-2 grid-rows-5 gap-2 sm:grid-cols-3 sm:grid-rows-3"
+            className="grid h-full min-h-0 grid-cols-2 grid-rows-6 gap-2 sm:grid-cols-3 sm:grid-rows-4 sm:gap-2.5"
             style={{ opacity: windowsOpacity }}
             progress={progress}
             hovered={hovered}
@@ -550,13 +552,15 @@ function CompileStage({ progress }: { progress: MotionValue<number> }) {
 export default function ProductionWorkSection() {
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
+  // Landscape phones / tiny windows: a pinned 100svh stage is too cramped.
+  const isShortViewport = useMediaQuery("(max-height: 599px)");
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || isShortViewport) {
     return (
       <>
         <StaticDock />
@@ -572,7 +576,7 @@ export default function ProductionWorkSection() {
         <div
           ref={containerRef}
           className="relative"
-          style={{ height: "240vh" }}
+          style={{ height: "260vh" }}
         >
           <div className="sticky top-0 z-10 h-[100svh] overflow-hidden bg-background">
             <CompileStage progress={scrollYProgress} />

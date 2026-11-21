@@ -1,46 +1,41 @@
-import { Switch, Route } from "wouter";
-import { Toaster } from "./components/ui/toaster";
-import { TooltipProvider } from "./components/ui/tooltip";
-import { SpeedInsights } from "@vercel/speed-insights/react"
-import { Analytics } from "@vercel/analytics/react"
+import { memo } from "react";
+import { Switch, Route, useLocation } from "wouter";
+import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Analytics } from "@vercel/analytics/react";
 import { BackgroundPattern } from "./components/BackgroundPattern";
 import ScrollProgress from "./components/motion/ScrollProgress";
-import NotFound from "./pages/not-found";
 import Home from "./pages/Home";
-import AllProjects from "./components/projects/all-projects";
-import ProjectDetails from "./components/projects/project-details";
+import Archive from "./studio/pages/Archive";
+import CaseStudy from "./studio/pages/CaseStudy";
+import NotFound from "./studio/pages/NotFound";
+import { PATH_ALIASES, SECTIONS } from "./studio/data";
 
-function Router() {
-  return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/about" component={Home} />
-      <Route path="/skills" component={Home} />
-      <Route path="/experience" component={Home} />
-      <Route path="/production" component={Home} />
-      <Route path="/education" component={Home} />
-      <Route path="/projects" component={Home} />
-      <Route path="/activities" component={Home} />
-      {/* <Route path="/certificates" component={Home} /> */}
-      <Route path="/contact" component={Home} />
-      <Route path="/all-projects" component={AllProjects} />
-      <Route path="/projects/:id" component={ProjectDetails} />
-      <Route component={NotFound} />
-    </Switch>
-  );
+/** Every home section has its own path; they all show the same Home. */
+const HOME_PATHS = new Set<string>([...SECTIONS.map((s) => s.path), ...Object.keys(PATH_ALIASES)]);
+
+/**
+ * Home is memoised and always rendered from the same element, so the URL
+ * following the scroll (/about, /skills, …) never remounts or re-renders it.
+ */
+const StableHome = memo(Home);
+
+function Pages() {
+  const [path] = useLocation();
+  return HOME_PATHS.has(path) ? <StableHome /> : <NotFound />;
 }
 
-function App() {
+export default function App() {
   return (
-    <TooltipProvider>
+    <>
       <ScrollProgress />
       <BackgroundPattern />
-      <Toaster />
-      <Router />
+      <Switch>
+        <Route path="/all-projects" component={Archive} />
+        <Route path="/projects/:id" component={CaseStudy} />
+        <Route component={Pages} />
+      </Switch>
       <SpeedInsights />
       <Analytics />
-    </TooltipProvider>
+    </>
   );
 }
-
-export default App;

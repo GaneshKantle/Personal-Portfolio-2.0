@@ -1,8 +1,8 @@
 import { projectEntry, shot } from "./projectShape";
-import eyeDentify from "../img/eye-dentify.png";
-import openDraft from "../img/opendraft.png";
-import Project1 from "../img/project1.png";
-import liquorHub from "../img/liquorhub.jpeg";
+import eyeDentify from "../img/webp/eye-dentify.webp";
+import openDraft from "../img/webp/opendraft.webp";
+import Project1 from "../img/webp/project1.webp";
+import liquorHub from "../img/webp/liquorhub.webp";
 
 const projectEntriesRawB = [
   {

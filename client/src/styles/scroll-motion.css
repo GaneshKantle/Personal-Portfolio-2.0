@@ -1,0 +1,135 @@
+/*
+ * Scroll-driven motion layer.
+ *
+ * Pure enhancement over the static page:
+ *  - Every animation resolves to `none` / its natural value at rest, so the
+ *    settled layout is pixel-identical to the page without this file.
+ *  - Only the individual `translate` / `scale` / `opacity` properties are
+ *    animated, so Tailwind `transform` utilities on the same elements are
+ *    never overridden.
+ *  - Runs on the compositor via CSS view timelines (no scroll listeners).
+ *    Browsers without support, and reduced-motion users, get the static page.
+ *
+ * Choreography between two sections:
+ *   outgoing  recedes: lags behind the scroll and settles back into depth
+ *   incoming  dissolves in over it while its content rises on a still background
+ *   seam      a single beam of light crosses the boundary, then is gone
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-stage > section,
+    .scroll-stage > footer {
+      view-timeline: --sc-section block;
+    }
+
+    /* ── Incoming section dissolves in; outgoing section recedes ───────── */
+    .scroll-stage > section:not(#home) {
+      transform-origin: 50% 100%;
+      animation:
+        sc-dissolve-in linear both,
+        sc-recede cubic-bezier(0.5, 0, 0.9, 0.7) both;
+      animation-timeline: --sc-section, --sc-section;
+      /* Recede starts only once the bottom edge is a third of the way up,
+         so a section never moves while it is the thing being read. */
+      animation-range:
+        entry 0% entry 55%,
+        exit 35% exit 100%;
+    }
+
+    /* ── Content plane rises over the still background plane ──────────── */
+    .scroll-stage > section:not(#home) > :not([aria-hidden="true"]):not(.fixed),
+    .scroll-stage > footer > :not([aria-hidden="true"]):not(.fixed) {
+      animation: sc-rise linear both;
+      animation-timeline: --sc-section;
+      animation-range: entry 0% entry 75%;
+    }
+
+    /* ── Light beam crossing each section boundary ─────────────────────── */
+    .scroll-stage > section:not(#home)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
+      opacity: 0;
+      /* Beam sweeps via background-position so it never leaves its own box. */
+      background: linear-gradient(
+          90deg,
+          hsl(var(--primary) / 0) 0%,
+          hsl(var(--primary) / 0.85) 50%,
+          hsl(var(--primary) / 0) 100%
+        )
+        no-repeat;
+      background-size: 45% 100%;
+      animation: sc-seam linear both;
+      animation-timeline: --sc-section;
+      animation-range: entry 8% entry 70%;
+    }
+
+    /* ── Hero: background planes separate in depth as you leave ───────── */
+    #home > .z-0[aria-hidden="true"] {
+      animation: sc-hero-far linear both;
+      animation-timeline: --sc-section;
+      animation-range: exit 0% exit 100%;
+    }
+
+    #home > [aria-hidden="true"].overflow-hidden > span {
+      animation: sc-hero-mark linear both;
+      animation-timeline: --sc-section;
+      animation-range: exit 0% exit 100%;
+    }
+
+    @keyframes sc-dissolve-in {
+      from { opacity: 0.25; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes sc-recede {
+      from { translate: none; scale: none; }
+      to   { translate: 0 9vh; scale: 0.94; }
+    }
+
+    @keyframes sc-rise {
+      from { translate: 0 7vh; }
+      to   { translate: none; }
+    }
+
+    @keyframes sc-seam {
+      0%   { opacity: 0; background-position: -60% 0; }
+      35%  { opacity: 1; }
+      100% { opacity: 0; background-position: 160% 0; }
+    }
+
+    @keyframes sc-hero-far {
+      from { translate: none; }
+      to   { translate: 0 12vh; }
+    }
+
+    @keyframes sc-hero-mark {
+      from { translate: none; scale: none; opacity: 1; }
+      to   { translate: 0 26vh; scale: 1.12; opacity: 0.35; }
+    }
+  }
+
+  /* Idle float for the gutter glyphs (FloatingField). */
+  .sc-float-bob {
+    animation: sc-bob 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes sc-bob {
+    from { transform: translateY(calc(var(--sc-bob, 6px) * -1)); }
+    to   { transform: translateY(var(--sc-bob, 6px)); }
+  }
+
+  .sc-float-field {
+    opacity: 0.45;
+  }
+
+  .dark .sc-float-field {
+    opacity: 0.55;
+  }
+}

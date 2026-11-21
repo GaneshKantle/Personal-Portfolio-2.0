@@ -78,7 +78,7 @@ export default function EducationSection() {
               transition={{ duration: 0.55, ease: easeOutExpo, delay: 0.08 }}
             />
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">
-              Two chapters filed — science foundations into engineering systems.
+              Higher Secondary in Science, then a B.E. in Computer Science.
             </p>
           </motion.div>
 

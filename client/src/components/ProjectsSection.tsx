@@ -26,7 +26,7 @@ function SpecimensHeading({ lede }: { lede: string }) {
         Project <span className="text-primary">Specimens</span>
       </h2>
       <div className="mx-auto mb-1.5 h-1 w-16 rounded-full bg-primary sm:mb-2 sm:w-20" />
-      <p className="mx-auto max-w-2xl px-2 text-sm text-muted-foreground sm:text-base">
+      <p className="mx-auto mb-4 max-w-2xl px-2 text-sm text-muted-foreground sm:mb-6 sm:text-base md:mb-8">
         {lede}
       </p>
     </div>

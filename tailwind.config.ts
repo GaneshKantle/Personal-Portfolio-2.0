@@ -24,6 +24,7 @@ export default {
     },
     extend: {
       fontFamily: {
+        serif: ['"Instrument Serif"', "Georgia", "Times New Roman", "serif"],
         sans: [
           "var(--font-sans)",
           "Inter",

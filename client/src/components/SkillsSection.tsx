@@ -1,226 +1,270 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { PageShell } from "./layout/PageShell";
 import { AnimatedCounter } from "./motion/AnimatedCounter";
 import { easeOutExpo, viewportOnce } from "../lib/motion";
 import { DotPattern } from "./DotPattern";
+import "../lib/brand-icons";
 import heyzineLogo from "../img/heyzine.svg";
 
-const technicalSkills = [
-  { name: "Java / Spring Boot", percentage: 90 },
-  { name: "JavaScript", percentage: 90 },
-  { name: "HTML / CSS / Tailwind", percentage: 85 },
-  { name: "React / TypeScript", percentage: 70 },
-  { name: "MySQL", percentage: 70 },
-  { name: "Web3 / Solidity", percentage: 65 },
+const coreStrengths = [
+  { name: "Java & Spring Boot", note: "APIs, services, auth", value: 90 },
+  { name: "JavaScript", note: "Browser & Node runtime", value: 90 },
+  { name: "HTML, CSS & Tailwind", note: "Pixel-true interfaces", value: 85 },
+  { name: "React & TypeScript", note: "Typed component systems", value: 70 },
+  { name: "MySQL", note: "Schema design, queries", value: 70 },
+  { name: "Web3 & Solidity", note: "Contracts, dApps", value: 65 },
 ];
 
-type TechItem = {
+type Tool = {
   name: string;
   icon?: string;
-  color?: string;
-  fallback?: boolean;
   image?: string;
+  /** Single-colour brand mark (needs an explicit brand colour). */
+  color?: string;
+  /** Black wordmark/glyph — flips to its official white variant in dark mode. */
+  mono?: boolean;
 };
 
-const technologies: TechItem[] = [
-  { name: "Java", icon: "logos:java" },
-  { name: "JavaScript", icon: "logos:javascript" },
-  { name: "HTML5", icon: "logos:html-5" },
-  { name: "CSS3", icon: "logos:css-3" },
-  { name: "ReactJS", icon: "logos:react" },
-  { name: "TypeScript", icon: "logos:typescript-icon" },
-  { name: "Bootstrap", icon: "logos:bootstrap" },
-  { name: "Solidity", icon: "logos:solidity" },
-  { name: "Ethereum", icon: "logos:ethereum" },
-  { name: "GitHub", icon: "simple-icons:github", color: "#6e5494" },
-  { name: "Docker", icon: "logos:docker-icon" },
-  { name: "VS Code", icon: "logos:visual-studio-code" },
-  { name: "Cursor IDE", icon: "fas fa-terminal", color: "#CCCCCC", fallback: true },
-  { name: "Replit", icon: "logos:replit-icon" },
-  { name: "Vercel", icon: "simple-icons:vercel", color: "#000000" },
-  { name: "Postman", icon: "logos:postman-icon" },
-  { name: "ChatGPT", icon: "logos:openai-icon" },
-  { name: "Grok", icon: "fas fa-comment-dots", color: "#FF4500", fallback: true },
-  { name: "Claude AI", icon: "fas fa-cloud", color: "#5A5A5A", fallback: true },
-  { name: "Copilot", icon: "logos:github-copilot" },
-  { name: "Gemini", icon: "logos:google-gemini" },
-  { name: "Llama Coder", icon: "fas fa-hippo", color: "#A07F5F", fallback: true },
-  { name: "Blackbox AI", icon: "fas fa-box", color: "#3E64FF", fallback: true },
-  { name: "Figma", icon: "logos:figma" },
-  { name: "Canva", icon: "simple-icons:canva", color: "#00C4CC" },
-  { name: "WordPress", icon: "logos:wordpress-icon" },
-  { name: "Wix Studio", icon: "simple-icons:wix", color: "#0C6EFC" },
-  { name: "HeyZine", image: heyzineLogo },
-  { name: "Shopify", icon: "logos:shopify" },
-  { name: "Zapier", icon: "logos:zapier" },
-  { name: "Firebase", icon: "logos:firebase" },
-  { name: "bunny.net", icon: "logos:bunny-net" },
-  { name: "Google Cloud", icon: "logos:google-cloud" },
-  { name: "Google Drive", icon: "logos:google-drive" },
-  { name: "Google Sheets", icon: "simple-icons:googlesheets", color: "#34A853" },
-  { name: "Mailchimp", icon: "logos:mailchimp" },
-  { name: "Calendly", icon: "simple-icons:calendly", color: "#006BFF" },
-  { name: "W3Schools", icon: "fas fa-graduation-cap", color: "#04AA6D", fallback: true },
-  { name: "LaTeX", icon: "fas fa-file-code", color: "#008080", fallback: true },
+type Discipline = { title: string; caption: string; tools: Tool[] };
+
+const disciplines: Discipline[] = [
+  {
+    title: "Languages",
+    caption: "What the code is written in",
+    tools: [
+      { name: "Java", icon: "logos:java" },
+      { name: "JavaScript", icon: "logos:javascript" },
+      { name: "TypeScript", icon: "logos:typescript-icon" },
+      { name: "HTML5", icon: "logos:html-5" },
+      { name: "CSS3", icon: "logos:css-3" },
+      { name: "Solidity", icon: "logos:solidity", mono: true },
+    ],
+  },
+  {
+    title: "Frameworks",
+    caption: "How it is structured",
+    tools: [
+      { name: "Spring Boot", icon: "logos:spring-icon" },
+      { name: "React", icon: "logos:react" },
+      { name: "Tailwind CSS", icon: "logos:tailwindcss-icon" },
+      { name: "Bootstrap", icon: "logos:bootstrap" },
+    ],
+  },
+  {
+    title: "Data & Cloud",
+    caption: "Where it lives and ships",
+    tools: [
+      { name: "MySQL", icon: "logos:mysql-icon" },
+      { name: "Firebase", icon: "logos:firebase-icon" },
+      { name: "Google Cloud", icon: "logos:google-cloud" },
+      { name: "Docker", icon: "logos:docker-icon" },
+      { name: "Vercel", icon: "logos:vercel-icon", mono: true },
+      { name: "bunny.net", icon: "logos:bunny-net-icon" },
+      { name: "Ethereum", icon: "logos:ethereum", mono: true },
+    ],
+  },
+  {
+    title: "AI Pair",
+    caption: "Thinking partners at the keyboard",
+    tools: [
+      { name: "ChatGPT", icon: "logos:openai-icon", mono: true },
+      { name: "Claude", icon: "logos:claude-icon" },
+      { name: "GitHub Copilot", icon: "logos:github-copilot", mono: true },
+      { name: "Gemini", icon: "logos:google-gemini-icon" },
+      { name: "Cursor", icon: "logos:cursor-icon", mono: true },
+    ],
+  },
+  {
+    title: "Workbench",
+    caption: "Daily instruments",
+    tools: [
+      { name: "VS Code", icon: "logos:visual-studio-code" },
+      { name: "GitHub", icon: "logos:github-icon", mono: true },
+      { name: "Postman", icon: "logos:postman-icon" },
+      { name: "Replit", icon: "logos:replit-icon" },
+      { name: "W3Schools", icon: "simple-icons:w3schools", color: "#04AA6D" },
+      { name: "LaTeX", icon: "devicon:latex", mono: true },
+    ],
+  },
+  {
+    title: "Design & Publish",
+    caption: "From canvas to storefront",
+    tools: [
+      { name: "Figma", icon: "logos:figma" },
+      { name: "Canva", icon: "devicon:canva" },
+      { name: "WordPress", icon: "logos:wordpress-icon", mono: true },
+      { name: "Wix Studio", icon: "logos:wix", mono: true },
+      { name: "Shopify", icon: "logos:shopify" },
+      { name: "HeyZine", image: heyzineLogo },
+    ],
+  },
+  {
+    title: "Operations",
+    caption: "The quiet automation",
+    tools: [
+      { name: "Zapier", icon: "logos:zapier-icon" },
+      { name: "Mailchimp", icon: "logos:mailchimp-freddie" },
+      { name: "Calendly", icon: "simple-icons:calendly", color: "#006BFF" },
+      { name: "Google Drive", icon: "logos:google-drive" },
+      { name: "Google Sheets", icon: "brand:google-sheets" },
+    ],
+  },
 ];
 
-function TechIcon({ tech }: { tech: TechItem }) {
-  if (tech.image) {
-    return (
-      <img
-        src={tech.image}
-        alt=""
-        width={32}
-        height={32}
-        className="h-6 w-6 object-contain sm:h-8 sm:w-8"
-        loading="lazy"
-      />
-    );
-  }
+const toolCount = disciplines.reduce((n, d) => n + d.tools.length, 0);
 
-  if (tech.fallback && tech.icon) {
-    return (
-      <i
-        className={`${tech.icon} text-2xl sm:text-4xl`}
-        style={{ color: tech.color || "#666" }}
-        aria-hidden="true"
-      />
-    );
+function ToolMark({ tool }: { tool: Tool }) {
+  const box = "h-[22px] w-[22px] shrink-0 object-contain sm:h-6 sm:w-6";
+  if (tool.image) {
+    return <img src={tool.image} alt="" width={24} height={24} className={box} loading="lazy" />;
   }
-
   return (
     <Icon
-      icon={tech.icon!}
-      width="24"
-      height="24"
-      className="sm:h-8 sm:w-8"
-      color={tech.color || undefined}
+      icon={tool.icon!}
+      color={tool.color}
+      className={`${box} ${tool.mono ? "dark:invert" : ""}`}
       aria-hidden="true"
     />
   );
 }
 
-function MarqueeRow({
-  items,
-  reverse,
-  paused,
-  onPause,
+/** A calibrated hairline scale — ticks every 5%, longer every 25%. */
+function CalibrationScale({
+  value,
+  delay,
+  reducedMotion,
 }: {
-  items: TechItem[];
-  reverse?: boolean;
-  paused: boolean;
-  onPause: (paused: boolean) => void;
+  value: number;
+  delay: number;
+  reducedMotion: boolean;
 }) {
+  const ticks = Array.from({ length: 21 }, (_, i) => i * 5);
+
+  const tickRow = (tone: string) => (
+    <div className="absolute inset-0 flex items-end justify-between">
+      {ticks.map((t) => (
+        <span
+          key={t}
+          className={`w-px ${tone} ${t % 25 === 0 ? "h-3" : "h-1.5"}`}
+        />
+      ))}
+    </div>
+  );
+
   return (
-    <div className="relative w-full overflow-hidden">
-      <div
-        className={`marquee-row${reverse ? " reverse" : ""}${paused ? " paused" : ""}`}
-        onMouseEnter={() => onPause(true)}
-        onMouseLeave={() => onPause(false)}
+    <div className="relative h-3 w-full" aria-hidden="true">
+      {tickRow("bg-border")}
+      <motion.div
+        className="absolute inset-0"
+        initial={reducedMotion ? false : { clipPath: "inset(0 100% 0 0)" }}
+        whileInView={{ clipPath: `inset(0 ${100 - value}% 0 0)` }}
+        viewport={viewportOnce}
+        transition={{ duration: 1.6, delay, ease: easeOutExpo }}
       >
-        <div className="marquee-track">
-          {[...items, ...items].map((tech, index) => (
-            <div
-              key={tech.name + index}
-              className="marquee-icon mx-2 flex cursor-pointer flex-col items-center sm:mx-4"
-            >
-              <div className="marquee-icon-inner flex items-center justify-center rounded-full border border-border bg-card p-3 shadow-sm transition-all duration-300 ease-in-out hover:scale-[1.02] hover:border-primary hover:shadow-md sm:p-4">
-                <TechIcon tech={tech} />
-              </div>
-              <div className="mt-1 text-center text-xs font-medium text-muted-foreground sm:mt-2 sm:text-sm">
-                {tech.name}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        {tickRow("bg-foreground/70")}
+      </motion.div>
+      <motion.span
+        className="absolute -bottom-1 h-5 w-px bg-primary"
+        initial={reducedMotion ? false : { left: "0%" }}
+        whileInView={{ left: `${value}%` }}
+        viewport={viewportOnce}
+        transition={{ duration: 1.6, delay, ease: easeOutExpo }}
+      />
     </div>
   );
 }
 
-function SkillPlate({
-  name,
-  percentage,
+function StrengthRow({
+  item,
   index,
   reducedMotion,
 }: {
-  name: string;
-  percentage: number;
+  item: (typeof coreStrengths)[number];
   index: number;
   reducedMotion: boolean;
 }) {
-  const label = String(index + 1).padStart(2, "0");
-
   return (
-    <motion.div
-      className="group relative flex flex-col justify-between border border-border bg-card/30 p-4 transition-colors hover:border-primary/35 sm:p-5"
-      initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+    <motion.li
+      className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 border-b border-border py-5 sm:grid-cols-[2.5rem_minmax(0,15rem)_1fr_4rem] sm:items-center sm:gap-x-6 sm:py-6"
+      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={viewportOnce}
-      transition={{
-        duration: 0.5,
-        delay: 0.06 * index,
-        ease: easeOutExpo,
-      }}
+      transition={{ duration: 0.6, delay: 0.05 * index, ease: easeOutExpo }}
     >
-      <div className="mb-6 flex items-start justify-between gap-3 sm:mb-8">
-        <span className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground sm:text-[11px]">
-          {label}
-        </span>
-        <span className="tabular-nums text-sm font-semibold text-primary sm:text-base">
-          <AnimatedCounter
-            value={percentage}
-            duration={1.35}
-            delay={0.08 * index}
-            suffix="%"
-          />
-        </span>
+      <span className="font-mono text-[11px] tabular-nums text-muted-foreground/70">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-[15px] font-medium tracking-tight text-foreground sm:text-base">
+          {item.name}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{item.note}</p>
+      </div>
+      <div className="col-span-3 col-start-1 row-start-2 mt-4 sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:mt-0">
+        <CalibrationScale value={item.value} delay={0.1 + 0.06 * index} reducedMotion={reducedMotion} />
+      </div>
+      <span className="text-right font-serif text-2xl leading-none tabular-nums text-foreground sm:text-[1.75rem]">
+        <AnimatedCounter value={item.value} duration={1.6} delay={0.1 + 0.06 * index} />
+        <span className="ml-0.5 align-top font-sans text-[10px] text-muted-foreground">%</span>
+      </span>
+    </motion.li>
+  );
+}
+
+function DisciplineRow({
+  discipline,
+  index,
+  reducedMotion,
+}: {
+  discipline: Discipline;
+  index: number;
+  reducedMotion: boolean;
+}) {
+  return (
+    <motion.div
+      className="grid gap-5 border-t border-border py-7 sm:py-8 lg:grid-cols-[16rem_1fr] lg:gap-10"
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, delay: 0.04 * index, ease: easeOutExpo }}
+    >
+      <div className="flex items-baseline gap-3 lg:block">
+        <p className="font-mono text-[11px] tabular-nums text-muted-foreground/70">
+          {String(index + 1).padStart(2, "0")}
+          <span className="mx-1.5 text-border">/</span>
+          {String(discipline.tools.length).padStart(2, "0")}
+        </p>
+        <div className="lg:mt-2">
+          <h4 className="text-base font-medium tracking-tight text-foreground sm:text-lg">
+            {discipline.title}
+          </h4>
+          <p className="mt-0.5 hidden font-serif text-[15px] italic text-muted-foreground lg:block">
+            {discipline.caption}
+          </p>
+        </div>
       </div>
 
-      <p className="mb-4 text-base font-semibold tracking-tight text-foreground sm:mb-5 sm:text-lg">
-        {name}
-      </p>
-
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted sm:h-2">
-        <motion.div
-          className="water-fill h-full !rounded-full !transition-none"
-          initial={reducedMotion ? false : { width: "0%" }}
-          whileInView={{ width: `${percentage}%` }}
-          viewport={viewportOnce}
-          transition={{
-            duration: 1.35,
-            delay: 0.08 * index,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-        />
-      </div>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-4 xs:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+        {discipline.tools.map((tool) => (
+          <li
+            key={tool.name}
+            className="group/tool flex min-w-0 items-center gap-3 text-muted-foreground transition-colors duration-300 hover:text-foreground"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card transition-[border-color,transform] duration-500 ease-out group-hover/tool:-translate-y-0.5 group-hover/tool:border-foreground/20">
+              <ToolMark tool={tool} />
+            </span>
+            <span className="truncate text-sm">{tool.name}</span>
+          </li>
+        ))}
+      </ul>
     </motion.div>
   );
 }
 
 export default function SkillsSection() {
-  const mid = Math.ceil(technologies.length / 2);
-  const row1 = technologies.slice(0, mid);
-  const row2 = technologies.slice(mid);
-  const [isPaused, setIsPaused] = useState(false);
-  const [inView, setInView] = useState(false);
-  const marqueeRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const el = marqueeRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "80px", threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const marqueePaused = isPaused || !inView || !!prefersReducedMotion;
+  const reducedMotion = !!useReducedMotion();
 
   return (
     <>
@@ -230,60 +274,73 @@ export default function SkillsSection() {
       >
         <DotPattern />
         <PageShell className="relative z-10">
-          <motion.div
-            className="mx-auto mb-10 max-w-2xl text-center sm:mb-12"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          {/* Masthead */}
+          <motion.header
+            className="mb-12 grid gap-6 sm:mb-16 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16"
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.45 }}
-            transition={{ duration: 0.55, ease: easeOutExpo }}
+            transition={{ duration: 0.6, ease: easeOutExpo }}
           >
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.22em] text-primary sm:text-sm">
-              Technical skills
-            </p>
-            <h2 className="text-title mb-3 font-semibold tracking-tight text-foreground sm:mb-4">
-              What I build{" "}
-              <span className="text-primary">with</span>
-            </h2>
-            <motion.div
-              className="mx-auto mb-4 h-1 w-16 origin-center rounded-full bg-primary sm:mb-5 sm:w-20"
-              initial={prefersReducedMotion ? false : { scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={viewportOnce}
-              transition={{ duration: 0.55, ease: easeOutExpo, delay: 0.08 }}
-            />
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Core strengths I lean on when shipping products end to end.
-            </p>
-          </motion.div>
+            <div>
+              <p className="mb-4 flex items-center gap-3 text-xs font-medium text-muted-foreground sm:text-sm">
+                <span className="h-px w-8 bg-foreground/40" />
+                Technical skills
+              </p>
+              <h2 className="text-title font-semibold leading-[1.05] tracking-tight text-foreground">
+                What I build{" "}
+                <span className="font-serif text-[1.12em] font-normal italic text-primary">with</span>
+              </h2>
+            </div>
+            <div className="lg:pb-2">
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+                A short list of things I know deeply, and a longer one of tools I reach for
+                to take an idea from first commit to a live product.
+              </p>
+              <p className="mt-4 font-mono text-[11px] tabular-nums text-muted-foreground/80">
+                {coreStrengths.length} core strengths · {toolCount} tools · {disciplines.length} disciplines
+              </p>
+            </div>
+          </motion.header>
 
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-3 xs:grid-cols-2 sm:gap-4 md:grid-cols-3">
-            {technicalSkills.map((skill, index) => (
-              <SkillPlate
-                key={skill.name}
-                name={skill.name}
-                percentage={skill.percentage}
-                index={index}
-                reducedMotion={!!prefersReducedMotion}
-              />
-            ))}
+          {/* Core strengths — calibrated ledger */}
+          <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-10">
+            <div>
+              <h3 className="text-base font-medium tracking-tight text-foreground sm:text-lg">
+                Core strengths
+              </h3>
+              <p className="mt-1 font-serif text-[15px] italic text-muted-foreground">
+                Where I go deepest
+              </p>
+            </div>
+            <ol className="border-t border-foreground/60">
+              {coreStrengths.map((item, index) => (
+                <StrengthRow key={item.name} item={item} index={index} reducedMotion={reducedMotion} />
+              ))}
+            </ol>
           </div>
 
-          <div className="mt-16 sm:mt-20 md:mt-24" ref={marqueeRef}>
-            <motion.div
-              className="mx-auto mb-8 max-w-2xl text-center sm:mb-10"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.55, ease: easeOutExpo }}
-            >
+          {/* Toolkit index */}
+          <div className="mt-20 sm:mt-24 md:mt-28">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
               <h3 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Technologies & tools I work with
+                The toolkit
+                <span className="ml-2 font-serif text-[1.1em] font-normal italic text-muted-foreground">
+                  index
+                </span>
               </h3>
-            </motion.div>
+              <p className="text-xs text-muted-foreground sm:text-sm">Shown in their original brand colours.</p>
+            </div>
 
-            <div className="w-full space-y-6 overflow-x-clip sm:space-y-8">
-              <MarqueeRow items={row1} reverse paused={marqueePaused} onPause={setIsPaused} />
-              <MarqueeRow items={row2} paused={marqueePaused} onPause={setIsPaused} />
+            <div className="border-b border-border">
+              {disciplines.map((discipline, index) => (
+                <DisciplineRow
+                  key={discipline.title}
+                  discipline={discipline}
+                  index={index}
+                  reducedMotion={reducedMotion}
+                />
+              ))}
             </div>
           </div>
         </PageShell>

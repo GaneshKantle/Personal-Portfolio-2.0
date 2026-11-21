@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { scrollToElement } from "../lib/utils";
+import { getLenis, lenisEase } from "../lib/smooth-scroll";
 import { DotPattern } from "./DotPattern";
 
 const socialLinks = [
@@ -93,7 +94,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground sm:flex-row sm:py-6 sm:text-sm">
           <p>&copy; {COPYRIGHT_YEAR} Ganesh Kantle. All rights reserved.</p>
           <p className="text-center sm:text-right">
-            AI Web Developereloper · Web3 Explorer · Tech Writer
+            AI Web Developer · Web3 Explorer · Tech Writer
           </p>
         </div>
       </div>
@@ -105,10 +106,12 @@ export default function Footer() {
 
 function ScrollToTopButton() {
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.6, easing: lenisEase });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (

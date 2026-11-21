@@ -8,15 +8,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-// Smooth scroll to element
+/** Native smooth scroll to a section; its scroll-margin keeps it clear of the fixed nav. Unknown ids go to the top. */
 export function scrollToElement(elementId: string): void {
-  const element = document.getElementById(elementId);
-  if (element) {
-    window.scrollTo({
-      top: element.offsetTop - 80, // Offset for navbar
-      behavior: "smooth",
-    });
-  }
+  const el = document.getElementById(elementId);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // Email validation
@@ -45,4 +41,8 @@ export function setupTypewriterEffect(
   }
   
   setTimeout(typeWriter, 1000);
+}
+/** Jump to the top instantly (used when a new page mounts). */
+export function resetScroll(): void {
+  window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 }

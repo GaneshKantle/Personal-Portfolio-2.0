@@ -64,6 +64,13 @@
   }
 }
 
+/* Fluid root size: 16px up to ~1440px wide, then it grows with the viewport so
+   large monitors and TVs get a proportionally larger page
+   (≈18px at 1920, ≈21px at 2560, ≈27px at 3840, capped at 40px). Every rem scales with it. */
+html {
+  font-size: clamp(16px, calc(0.47vw + 9.25px), 40px);
+}
+
 .dark {
   color-scheme: dark;
   /* Google dark theme-inspired colors */
@@ -207,75 +214,19 @@
   }
 }
 
-/* Marquee animations for Skills Section */
-.marquee-row {
-  overflow: hidden;
-  white-space: nowrap;
-  position: relative;
-  width: 100%;
-  height: clamp(5.5rem, 8vw, 7.5rem);
+/* Toolbox grid (Skills): fluid columns from 280px phones to 8K walls */
+.tool-grid {
+  display: grid;
+  gap: clamp(0.5rem, 0.35rem + 0.6vw, 1rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(6.25rem, 4.5rem + 5vw, 9.5rem)), 1fr));
 }
 
-.marquee-row.reverse {
-  direction: rtl;
+@media (max-width: 359px) {
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.marquee-track {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: marquee 30s linear infinite;
-  width: max-content;
-  will-change: transform;
-}
-
-.marquee-row.reverse .marquee-track {
-  animation: marquee-reverse 30s linear infinite;
-}
-
-.marquee-row.paused .marquee-track {
-  animation-play-state: paused;
-}
-
-.marquee-icon {
-  min-width: clamp(3.75rem, 8vw, 7.5rem);
-  max-width: clamp(4.375rem, 10vw, 7.5rem);
-  flex: 0 0 auto;
-  margin: 0 clamp(0.25rem, 1vw, 0.5rem);
-}
-
-.marquee-icon-inner {
-  height: clamp(3rem, 5vw, 3.75rem);
-  width: clamp(3rem, 5vw, 3.75rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-reverse {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(50%);
-  }
-}
-
-@media (max-width: 640px) {
-  .marquee-track,
-  .marquee-row.reverse .marquee-track {
-    animation-duration: 20s;
-  }
-}
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Custom scrollbar — page only, not every nested overflow box */
 html::-webkit-scrollbar {

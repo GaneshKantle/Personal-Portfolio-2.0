@@ -1,8 +1,8 @@
 import { projectEntry, shot } from "./projectShape";
-import ammasManeTindi from "../img/ammas-mane-tindi.png";
-import readItTwin from "../img/readittwin.png";
-import brainWMe from "../img/brainwme.png";
-import parallelYou from "../img/parallelyou.png";
+import ammasManeTindi from "../img/webp/ammas-mane-tindi.webp";
+import readItTwin from "../img/webp/readittwin.webp";
+import brainWMe from "../img/webp/brainwme.webp";
+import parallelYou from "../img/webp/parallelyou.webp";
 
 const projectEntriesRawA = [
   {
