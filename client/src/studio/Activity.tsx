@@ -138,7 +138,7 @@ export default function Activity() {
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
 
   return (
-    <section id="activity" className="s-section pb-[6vh] pt-[6vh]" aria-labelledby="activity-title">
+    <section id="activity" className="s-section s-band" aria-labelledby="activity-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">Activity</span>
@@ -152,35 +152,33 @@ export default function Activity() {
         </h2>
 
         {/* Same boxes before and after the data arrives, so nothing below moves. */}
-        <div className="streaks" aria-busy={!data}>
-          <div className="streak-side">
-            <span className="streak-text">
-              <span className="streak-value">{n(data?.total)}</span>
-              <span className="streak-label">Total contributions</span>
-              <span className="streak-hint">{stats?.since ?? " "}</span>
-            </span>
-          </div>
-
-          <div className="streak-main">
-            <span className="streak-flame" aria-hidden="true">
-              <Flame lit={!!stats?.current} />
-              <span className="streak-num">{n(stats?.current)}</span>
-            </span>
-            <span className="streak-text">
-              <span className="sr-only">{n(stats?.current)} days</span>
-              <span className="streak-label mt-0">Day streak</span>
-              <span className="streak-hint">{stats ? stats.currentRange ?? "Starts with the next commit" : " "}</span>
-            </span>
-          </div>
-
-          <div className="streak-side">
-            <span className="streak-text">
-              <span className="streak-value">{n(stats?.longest)}</span>
-              <span className="streak-label">Longest streak</span>
-              <span className="streak-hint">{stats?.longestRange ?? " "}</span>
-            </span>
-          </div>
-        </div>
+        <dl className="streaks" aria-busy={!data}>
+          {[
+            { label: "Total contributions", value: n(data?.total), hint: stats?.since },
+            {
+              label: "Day streak",
+              value: n(stats?.current),
+              hint: stats && (stats.currentRange ?? "Starts with the next commit"),
+              flame: true,
+            },
+            { label: "Longest streak", value: n(stats?.longest), hint: stats?.longestRange },
+          ].map((st) => (
+            <div key={st.label} className={`stat ${st.flame ? "stat--flame" : ""}`}>
+              <dt className="stat-label">{st.label}</dt>
+              <dd className="stat-value">
+                {st.flame ? (
+                  <span className="streak-flame">
+                    <Flame lit={!!stats?.current} />
+                    <span className="streak-num">{st.value}</span>
+                  </span>
+                ) : (
+                  st.value
+                )}
+              </dd>
+              <dd className="stat-hint">{st.hint ?? " "}</dd>
+            </div>
+          ))}
+        </dl>
 
         <div ref={gridRef} className="mt-8" onMouseLeave={() => setHover(null)}>
           <div className="activity-months" style={gridCols} aria-hidden="true">

@@ -77,7 +77,7 @@ export default function Portrait() {
       <AnimatePresence>
         {dock && phase === "closed" && !footerInView && (
           <motion.div
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="dock-wrap pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
             initial={reduced ? false : { y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 16, opacity: 0 }}
@@ -100,7 +100,7 @@ export default function Portrait() {
                 <span className="bg-[var(--sq-dark)]" />
                 <span className="bg-[var(--sq-light)]" />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col justify-center py-2 pr-2">
+              <span className="dock-label flex min-w-0 flex-1 flex-col justify-center py-2 pr-2">
                 <span className="text-[0.9375rem] font-semibold leading-tight">Beyond the browser</span>
                   </span>
               <span className="flex shrink-0 items-center border-l border-[var(--line-strong)] bg-[var(--signal)] px-4 text-sm font-semibold text-[var(--paper)]">

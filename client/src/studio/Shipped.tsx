@@ -8,7 +8,7 @@ export default function Shipped() {
   const [hovering, setHovering] = useState(false);
 
   return (
-    <section id="production" className="s-section py-[10vh]" aria-labelledby="ship-title">
+    <section id="production" className="s-section s-band" aria-labelledby="ship-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">Live sites</span>

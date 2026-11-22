@@ -74,7 +74,7 @@ export default function Stack() {
   const done = built >= STACK.length && !running;
 
   return (
-    <section id="skills" className="s-section py-[10vh]" aria-labelledby="stack-title">
+    <section id="skills" className="s-section s-band" aria-labelledby="stack-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">Stack</span>

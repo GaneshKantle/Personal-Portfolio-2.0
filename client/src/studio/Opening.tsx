@@ -19,7 +19,7 @@ export default function Opening() {
   const step = active + 1;
 
   return (
-    <section id="about" className="s-section py-[10vh]" aria-labelledby="opening-title">
+    <section id="about" className="s-section s-band" aria-labelledby="opening-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">About</span>

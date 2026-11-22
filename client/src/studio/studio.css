@@ -274,10 +274,8 @@ html.studio-page {
   top: calc(50% - 1px);
   transform: rotate(-45deg);
 }
-@media (max-width: 400px) {
-  .nav-icon {
-    width: 1.9rem;
-  }
+/* Phones: the menu button is icon-only so the name keeps one line. */
+@media (max-width: 479px) {
   .burger {
     width: 2.25rem;
     padding: 0;
@@ -392,82 +390,71 @@ html.studio-page {
    Activity: streaks + contribution graph
 ================================================================== */
 
-/* Total | streak (number inside a small flame) | longest — one compact row */
+/* Streaks: three stats, one structure. Subgrid gives value / label / dates
+   a shared row height across all three columns, so they line up however
+   the text wraps, at any width. */
 .streaks {
+  --stat-row: clamp(2.6rem, 2rem + 2.4vw, 4rem); /* value row = flame height */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: var(--stat-row) auto auto;
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--line-strong);
 }
-.streak-side,
-.streak-main {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
+.stat {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.45rem;
+  justify-items: center;
+  align-content: start;
   min-width: 0;
-  padding: 1rem 1.25rem 1rem 0;
+  padding: clamp(0.9rem, 0.7rem + 1vw, 1.5rem) clamp(0.35rem, 0.1rem + 1.2vw, 1.5rem);
+  text-align: center;
 }
-.streak-main {
-  padding-left: 1.25rem;
-  border-inline: 1px solid var(--line-strong);
+.stat + .stat {
+  border-left: 1px solid var(--line-strong);
 }
-.streak-side:last-child {
-  padding-left: 1.25rem;
-}
-.streak-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.streak-value {
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+/* DOM order is label → value → dates (reads well); visual order is value first. */
+.stat-value {
+  grid-row: 1;
+  align-self: center;
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
+.stat-label {
+  grid-row: 2;
+  font-size: clamp(0.75rem, 0.68rem + 0.35vw, 0.9375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.stat-hint {
+  grid-row: 3;
+  font-size: clamp(0.6875rem, 0.64rem + 0.25vw, 0.8125rem);
+  line-height: 1.35;
+  color: var(--ink-3);
+  text-wrap: balance;
+}
 .streak-flame {
   position: relative;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: clamp(2.6rem, 2.2rem + 1vw, 3.25rem);
+  height: calc(var(--stat-row) * 0.94);
   aspect-ratio: 32 / 40;
 }
 .streak-num {
   position: relative;
   margin-top: 38%;
-  font-size: clamp(0.85rem, 0.75rem + 0.35vw, 1.05rem);
+  font-size: calc(var(--stat-row) * 0.3);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-}
-.streak-label {
-  margin-top: 0.3rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-.streak-hint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  color: var(--ink-3);
-}
-@media (max-width: 640px) {
-  .streaks {
-    grid-template-columns: 1fr;
-  }
-  .streak-side,
-  .streak-main,
-  .streak-side:last-child {
-    padding: 0.85rem 0;
-    border-inline: 0;
-  }
-  .streak-main {
-    border-block: 1px solid var(--line);
-  }
+  color: var(--ink);
 }
 
 /* Streak flame: compact, alive — two layers flicker out of phase, embers rise. */
@@ -1404,6 +1391,9 @@ html.studio-page {
 }
 
 /* Narrow phones: initials instead of the full name in the bar */
+.nav-name {
+  white-space: nowrap;
+}
 .nav-initials {
   display: none;
 }
@@ -1413,17 +1403,6 @@ html.studio-page {
   }
   .nav-initials {
     display: inline;
-  }
-}
-
-/* Small phones: the photo dock shrinks to one line so it covers less. */
-@media (max-width: 479px) {
-  .portrait-dock {
-    width: auto;
-    max-width: calc(100vw - 2rem);
-  }
-  .dock-sub {
-    display: none;
   }
 }
 
@@ -1460,4 +1439,227 @@ html.studio-page {
 .cta-email:focus-visible {
   background-size: 100% 85%;
   outline: none;
+}
+
+/* ==================================================================
+   Layout rhythm: one fluid spacing scale for every home section.
+   ~44px on a 320px phone → ~112px on desktop, larger with the root size.
+================================================================== */
+
+.studio {
+  --sec-y: clamp(2.75rem, 1.6rem + 5vw, 7rem);
+}
+.s-band {
+  padding-block: var(--sec-y);
+}
+.s-band--end {
+  padding-bottom: 0;
+}
+.s-head {
+  padding-block: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+}
+@media (min-width: 768px) {
+  .hero {
+    min-height: 100svh;
+  }
+}
+
+/* ==================================================================
+   Projects: compact cards on phones, scroll-led showcase on desktop
+================================================================== */
+
+.ex-item {
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+.ex-thumb {
+  aspect-ratio: 16 / 10;
+  margin-bottom: 1rem;
+}
+.ex-title {
+  margin-top: 0.4rem;
+  font-size: clamp(1.6rem, 1.1rem + 2.6vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transition: color 0.5s var(--ease);
+}
+.ex-tag {
+  margin-top: 0.45rem;
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.75rem);
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.ex-tech {
+  display: none;
+}
+.ex-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+@media (min-width: 640px) {
+  .ex-tech {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .ex-actions {
+    margin-top: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .ex-item {
+    justify-content: center;
+    min-height: 72svh;
+    padding-block: 4rem;
+  }
+  .ex-actions {
+    margin-top: 2rem;
+    gap: 0.75rem;
+  }
+}
+/* Only on desktop, where the frame beside it follows along, do inactive titles dim. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ex-item:not(.is-on) .ex-title {
+    color: var(--ink-3);
+  }
+}
+
+/* Archive band: stacked on phones, one row from tablet up */
+@media (max-width: 767px) {
+  .archive-cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.1rem;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .archive-cta .s-pill {
+    justify-content: center;
+  }
+  .archive-thumbs img {
+    width: 3.75rem;
+    height: 2.6rem;
+  }
+}
+
+/* ==================================================================
+   Small screens (≤ 639px): tighter, lighter, thumb-friendly
+================================================================== */
+
+@media (max-width: 639px) {
+  .s-mast {
+    padding-block: 0.7rem;
+  }
+  .s-title {
+    font-size: clamp(1.9rem, 1.2rem + 3.6vw, 2.4rem);
+  }
+  .s-lede {
+    font-size: 1rem;
+  }
+  .s-pill {
+    height: 2.6rem;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+  }
+  .hero-eyebrow {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  /* Live sites: tighter rows */
+  .site-row {
+    gap: 0.75rem;
+    padding: 0.7rem 0.25rem;
+  }
+  .site-visit {
+    font-size: 0.8125rem;
+  }
+
+  /* About: smaller chapters under the pinned board */
+  .beat {
+    padding: 1.1rem 0.75rem;
+  }
+  .beat-title {
+    font-size: 1.3rem;
+  }
+  .beat-sub {
+    font-size: 0.875rem;
+  }
+
+  /* Stack: smaller chips, shorter rows */
+  .stack-row {
+    gap: 0.6rem;
+    padding: 0.85rem 0.85rem 0.95rem;
+  }
+  .stack-tools {
+    gap: 0.3rem;
+  }
+  .tool {
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.4rem;
+    font-size: 0.8125rem;
+  }
+  .tool-mark {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  /* Contact */
+  .cta-actions {
+    width: 100%;
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+  }
+  .sf-top {
+    gap: 2rem;
+  }
+  .sf-word-box {
+    margin-top: 2.5rem;
+  }
+  .sf-bar {
+    font-size: 0.75rem;
+  }
+
+  /* Photo dock: a small chip in the corner, out of the reading column.
+     (.studio prefix: Tailwind utilities on the same elements load later.) */
+  .studio .dock-wrap {
+    justify-content: flex-end;
+  }
+  .studio .dock-label {
+    display: none;
+  }
+  .studio .portrait-dock {
+    width: auto;
+  }
+  .portrait-dock > span:first-child {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0.35rem;
+  }
+}
+
+/* Touch screens: comfortable hit areas on text links without changing the look. */
+@media (pointer: coarse) {
+  .s-link,
+  .sf-link,
+  .arc-links a {
+    padding-block: 0.45rem;
+  }
+  .nav-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }

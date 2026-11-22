@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
 import { useActiveIndex } from "./hooks";
 import { Mark } from "./Mark";
@@ -8,14 +7,13 @@ import { ARCHIVE, CASE_STUDIES as PROJECTS, liveLink, titleCase } from "./projec
 const TEASER = [103, 104, 106, 112].map((id) => ARCHIVE.find((p) => p.id === id)!).filter(Boolean);
 
 export default function Exhibits() {
-  const reduced = useReducedMotion();
   const refs = useRef<(HTMLElement | null)[]>([]);
   const active = useActiveIndex(refs, PROJECTS.length, "-49% 0px -50% 0px", 0);
 
   const current = PROJECTS[active];
 
   return (
-    <section id="projects" className="s-section py-[12vh]" aria-labelledby="work-title">
+    <section id="projects" className="s-section s-band" aria-labelledby="work-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">Projects</span>
@@ -24,7 +22,7 @@ export default function Exhibits() {
           </Link>
         </div>
 
-        <div className="pb-6 pt-10 md:pb-8 md:pt-14">
+        <div className="s-head">
           <h2
             id="work-title"
             className="s-display s-title"
@@ -43,35 +41,33 @@ export default function Exhibits() {
                   key={p.id}
                   ref={(el) => (refs.current[i] = el)}
                   data-index={i}
-                  className="flex flex-col justify-center border-t border-[var(--line)] py-12 lg:min-h-[72svh] lg:py-16"
+                  className={`ex-item ${on ? "is-on" : ""}`}
                 >
                   {/* inline frame on small screens */}
-                  <div className="exhibit-frame mb-8 aspect-[16/10] lg:hidden">
+                  <div className="exhibit-frame ex-thumb lg:hidden">
                     <img
                       src={p.image}
                       alt={`${p.title} screenshot`}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top"
                     />
                   </div>
 
                   <span className="s-mono s-faint">{p.category}</span>
 
-                  <h3
-                    className="mt-5 text-[clamp(2.2rem,1.4rem+3.2vw,4.4rem)] font-semibold leading-[0.95] tracking-[-0.045em] transition-colors duration-500"
-                    style={{ color: on || reduced ? "var(--ink)" : "var(--ink-3)" }}
-                  >
+                  <h3 className="ex-title">
                     {titleCase(p.title)}
                   </h3>
-                  <p className="s-serif mt-3 text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-tight">
+                  <p className="ex-tag">
                     {p.tagline}
                   </p>
 
-                  <p className="s-mono s-muted mt-6 leading-relaxed">
+                  <p className="ex-tech">
                     {p.technologies.slice(0, 5).join("  ·  ")}
                   </p>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <div className="ex-actions">
                     <Link href={`/projects/${p.id}`} className="s-pill s-pill--solid">
                       Case study <span aria-hidden="true">→</span>
                     </Link>

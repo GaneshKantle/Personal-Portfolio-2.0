@@ -17,7 +17,7 @@ export default function YourMove() {
   };
 
   return (
-    <section id="contact" className="s-section pt-[10vh]" aria-labelledby="move-title">
+    <section id="contact" className="s-section s-band s-band--end" aria-labelledby="move-title">
       <div className="s-wrap">
         <div className="s-mast">
           <span className="s-mono">Contact</span>

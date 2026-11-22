@@ -82,8 +82,8 @@ export default function Hero() {
   const { register, target } = useWeightField(!reduced && fine);
 
   return (
-    <section id="home" className="s-section flex min-h-[100svh] flex-col pt-[var(--nav-h)]" aria-label="Introduction">
-      <div className="s-wrap grid flex-1 items-center gap-12 py-12 lg:grid-cols-12 lg:gap-10">
+    <section id="home" className="s-section hero flex flex-col pt-[var(--nav-h)]" aria-label="Introduction">
+      <div className="s-wrap grid flex-1 items-center gap-12 pb-12 pt-8 md:py-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <motion.p
             className="hero-eyebrow"
@@ -134,7 +134,7 @@ export default function Hero() {
         </div>
 
         <motion.div
-          className="lg:col-span-5"
+          className="hidden md:block lg:col-span-5"
           initial={reduced ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease }}
