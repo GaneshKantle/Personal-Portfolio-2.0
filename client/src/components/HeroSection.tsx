@@ -579,7 +579,7 @@ export default function HeroSection() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35, duration: 0.4 }}
               >
-                Bangalore · Remote-ready
+               
               </motion.p>
             </motion.dialog>
           </motion.div>

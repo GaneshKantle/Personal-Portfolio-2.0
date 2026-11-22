@@ -100,6 +100,23 @@ function streaks(days: Day[]) {
   };
 }
 
+/**
+ * Shade by the year's own typical days, not by the single busiest day
+ * (GitHub's levels do that, which paints most real days near-blank).
+ * Active days are split into quarters: 1 = quietest quarter … 4 = busiest.
+ * Days with no contributions stay 0. Counts are untouched.
+ */
+function relevel(days: Day[]): Day[] {
+  const active = days.map((d) => d.count).filter((c) => c > 0).sort((a, b) => a - b);
+  if (!active.length) return days.map((d) => ({ ...d, level: 0 }));
+  const q = (p: number) => active[Math.floor(p * (active.length - 1))];
+  const [q1, q2, q3] = [q(0.25), q(0.5), q(0.75)];
+  return days.map((d) => ({
+    ...d,
+    level: d.count === 0 ? 0 : d.count <= q1 ? 1 : d.count <= q2 ? 2 : d.count <= q3 ? 3 : 4,
+  }));
+}
+
 /** Sunday-aligned weeks, newest on the right. */
 function toWeeks(days: Day[]) {
   const weeks: Day[][] = [];
@@ -132,7 +149,8 @@ export default function Activity() {
   }, []);
 
   const stats = useMemo(() => (data ? streaks(data.days) : null), [data]);
-  const weeks = useMemo(() => (data ? toWeeks(data.days.slice(-371)).slice(-cols) : []), [data, cols]);
+  const year = useMemo(() => (data ? relevel(data.days.slice(-371)) : []), [data]);
+  const weeks = useMemo(() => toWeeks(year).slice(-cols), [year, cols]);
   const show = !!data && (inView || !!reduced);
   const n = (v?: number) => (v === undefined ? "–" : v.toLocaleString("en-IN"));
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };

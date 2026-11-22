@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FileText, Github, Linkedin } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { PERSON, SECTIONS } from "./data";
 import { useSectionNav } from "./useSectionNav";
+import { KnightTour } from "./KnightTour";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const LINKS = SECTIONS.filter((s) => s.id !== "home");
@@ -80,9 +81,6 @@ export default function Nav() {
               <span className="nav-name">
                 {PERSON.first} {PERSON.last}
               </span>
-              <span className="nav-initials" aria-hidden="true">
-                GK
-              </span>
             </button>
 
             <div className="flex items-center gap-1.5">
@@ -100,8 +98,10 @@ export default function Nav() {
                 aria-controls="s-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
               >
-                <span aria-hidden="true" />
-                <span aria-hidden="true" />
+                <span className="burger-icon" aria-hidden="true">
+                  <span />
+                  <span />
+                </span>
                 <span className="burger-label">{open ? "Close" : "Menu"}</span>
               </button>
             </div>
@@ -122,45 +122,44 @@ export default function Nav() {
             exit={reduced ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.5, ease }}
           >
-            <div className="s-wrap grid h-full content-center gap-10 py-[calc(var(--nav-h)+1rem)] lg:grid-cols-12">
-              <ul className="lg:col-span-8">
-                {LINKS.map((s, i) => (
-                  <motion.li
-                    key={s.id}
-                    initial={reduced ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, delay: 0.12 + i * 0.04, ease }}
-                  >
-                    <button type="button" onClick={() => go(s.id, s.path)} className={`menu-link ${active === s.id ? "is-on" : ""}`}>
-                      {s.label}
-                    </button>
-                  </motion.li>
-                ))}
-              </ul>
-
-              <motion.div
-                className="flex flex-col gap-8 border-t border-[var(--line-strong)] pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
-                initial={reduced ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.3 }}
-              >
-                <Link href="/all-projects" className="s-pill s-pill--lav w-fit">
-                  All projects →
-                </Link>
-                <div>
-                  <p className="s-mono s-faint mb-2">Say hello</p>
-                  <a className="s-link text-lg font-semibold" href={`mailto:${PERSON.email}`}>
-                    {PERSON.email}
-                  </a>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-[0.9375rem]">
-                  {SOCIALS.map(({ label, href }) => (
-                    <a key={label} className="s-link" href={href} target="_blank" rel="noopener noreferrer">
-                      {label} ↗
-                    </a>
+            <div className="menu-inner s-wrap">
+              <KnightTour />
+              <nav className="menu-panel" aria-label="Sections">
+                <ul className="menu-list">
+                  {LINKS.map((s, i) => (
+                    <motion.li
+                      key={s.id}
+                      initial={reduced ? false : { opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.45, delay: 0.12 + i * 0.04, ease }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => go(s.id, s.path)}
+                        className={`menu-link ${active === s.id ? "is-on" : ""}`}
+                        aria-current={active === s.id ? "true" : undefined}
+                      >
+                        {s.label}
+                      </button>
+                    </motion.li>
                   ))}
-                </div>
-              </motion.div>
+                </ul>
+
+                <motion.ul
+                  className="menu-socials"
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.4, delay: 0.12 + LINKS.length * 0.04 }}
+                >
+                  {SOCIALS.map(({ label, href }) => (
+                    <li key={label}>
+                      <a className="s-link" href={href} target="_blank" rel="noopener noreferrer">
+                        {label} ↗
+                      </a>
+                    </li>
+                  ))}
+                </motion.ul>
+              </nav>
             </div>
           </motion.div>
         )}

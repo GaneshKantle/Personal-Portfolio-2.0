@@ -26,9 +26,6 @@ export default function SiteFooter() {
         </div>
 
         <div className="sf-bar">
-          <span>
-            © {new Date().getFullYear()} {PERSON.first} {PERSON.last}
-          </span>
           <span className="tabular-nums">Bangalore, India · {time} IST</span>
           <button type="button" className="sf-link" onClick={() => go("home", "/")}>
             Back to top ↑

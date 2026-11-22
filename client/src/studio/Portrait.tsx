@@ -3,26 +3,39 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import profilePic from "../img/profile.jpg";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const DOCK_DELAY_MS = 2500;
+const PROMPT_DELAY_MS = 1200; // the invitation pops up shortly after every page load
 const DEVELOP_MS = 950;
 
-type Phase = "closed" | "developing" | "open";
+type Phase = "waiting" | "prompt" | "closed" | "developing" | "open";
+
+/** A sealed photo: a chequered frame, no photo until it is opened. */
+function SealedFrame({ className = "" }: { className?: string }) {
+  return (
+    <span className={`grid grid-cols-2 grid-rows-2 overflow-hidden border border-[var(--line-strong)] ${className}`} aria-hidden="true">
+      <span className="bg-[var(--sq-light)]" />
+      <span className="bg-[var(--sq-dark)]" />
+      <span className="bg-[var(--sq-dark)]" />
+      <span className="bg-[var(--sq-light)]" />
+    </span>
+  );
+}
 
 /**
- * "Wanna see how I look?" — a sealed dock at the bottom of the screen.
- * Opening it develops the photo like film, then shows it full size.
+ * "Beyond the browser"
+ * On every visit a sealed-photo invitation pops up; "Maybe later" leaves a dock
+ * at the bottom centre. Opening either develops the photo like film, then shows it.
  */
 export default function Portrait() {
   const reduced = useReducedMotion();
-  const [dock, setDock] = useState(false);
-  const [phase, setPhase] = useState<Phase>("closed");
+  const [phase, setPhase] = useState<Phase>("waiting");
   const closeRef = useRef<HTMLButtonElement>(null);
   const dockRef = useRef<HTMLButtonElement>(null);
+  const promptOpenRef = useRef<HTMLButtonElement>(null);
 
   const [footerInView, setFooterInView] = useState(false);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setDock(true), DOCK_DELAY_MS);
+    const t = window.setTimeout(() => setPhase((p) => (p === "waiting" ? "prompt" : p)), PROMPT_DELAY_MS);
     return () => window.clearTimeout(t);
   }, []);
 
@@ -47,7 +60,7 @@ export default function Portrait() {
   }, []);
 
   const open = () => {
-    if (phase !== "closed") return;
+    if (phase !== "closed" && phase !== "prompt") return;
     if (reduced) {
       setPhase("open");
       return;
@@ -56,6 +69,20 @@ export default function Portrait() {
     window.setTimeout(() => setPhase("open"), DEVELOP_MS);
   };
   const close = () => setPhase("closed");
+
+  // Invitation: modal while shown; Escape, the backdrop or "Maybe later" leave the dock.
+  useEffect(() => {
+    if (phase !== "prompt") return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    promptOpenRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPhase("closed");
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== "open") return;
@@ -75,9 +102,9 @@ export default function Portrait() {
     <>
       {/* Dock */}
       <AnimatePresence>
-        {dock && phase === "closed" && !footerInView && (
+        {phase === "closed" && !footerInView && (
           <motion.div
-            className="dock-wrap pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
             initial={reduced ? false : { y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 16, opacity: 0 }}
@@ -88,18 +115,9 @@ export default function Portrait() {
               type="button"
               onClick={open}
               className="portrait-dock pointer-events-auto"
-              aria-label="Wanna see how I look? Show photo"
+              aria-label="Beyond the browser: show photo"
             >
-              {/* sealed frame: a tiny chequered square, no photo until opened */}
-              <span
-                className="m-2 grid h-11 w-11 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden border border-[var(--line-strong)]"
-                aria-hidden="true"
-              >
-                <span className="bg-[var(--sq-light)]" />
-                <span className="bg-[var(--sq-dark)]" />
-                <span className="bg-[var(--sq-dark)]" />
-                <span className="bg-[var(--sq-light)]" />
-              </span>
+              <SealedFrame className="dock-frame m-2 h-11 w-11 shrink-0" />
               <span className="dock-label flex min-w-0 flex-1 flex-col justify-center py-2 pr-2">
                 <span className="text-[0.9375rem] font-semibold leading-tight">Beyond the browser</span>
                   </span>
@@ -107,6 +125,53 @@ export default function Portrait() {
                 Open
               </span>
             </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Invitation, on every visit */}
+      <AnimatePresence>
+        {phase === "prompt" && (
+          <motion.div
+            className="fixed inset-0 z-[55] grid place-items-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="photo-prompt-title"
+          >
+            <button
+              type="button"
+              className="absolute inset-0 bg-[color-mix(in_srgb,var(--paper)_80%,transparent)] backdrop-blur-[2px]"
+              aria-label="Not now"
+              onClick={() => setPhase("closed")}
+            />
+            <motion.div
+              className="photo-prompt"
+              initial={reduced ? false : { opacity: 0, y: 28, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.98 }}
+              transition={{ duration: 0.45, ease }}
+            >
+              <div className="photo-prompt-frame">
+                <SealedFrame className="h-full w-full" />
+                <span className="photo-prompt-seal">Sealed</span>
+              </div>
+              <h2 id="photo-prompt-title" className="mt-5 text-[1.375rem] font-extrabold leading-tight tracking-[-0.03em]">
+                Beyond the browser
+              </h2>
+              <p className="s-muted mt-1 text-[0.9375rem]">The face behind the code.</p>
+              <div className="mt-6 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setPhase("closed")} className="s-pill justify-center">
+                  Maybe later
+                </button>
+                <button ref={promptOpenRef} type="button" onClick={open} className="s-pill s-pill--solid justify-center">
+                  Open
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -194,8 +259,7 @@ export default function Portrait() {
                   transition={{ duration: 0.8, ease }}
                 />
               </div>
-              <figcaption className="s-mono s-muted mt-3 text-center">Bangalore · Remote-ready</figcaption>
-            </motion.figure>
+             </motion.figure>
           </motion.div>
         )}
       </AnimatePresence>

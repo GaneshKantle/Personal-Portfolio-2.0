@@ -238,46 +238,56 @@ html.studio-page {
   height: 1.05rem;
 }
 
+/* Menu button: the lines live in their own box, which the button centres,
+   so the icon sits dead centre with or without the "Menu" label. */
 .burger {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
   height: 2.25rem;
+  min-width: 2.25rem;
   margin-left: 0.35rem;
-  padding: 0 0.85rem 0 2.4rem;
+  padding: 0 0.85rem;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.8125rem;
   font-weight: 700;
 }
-.burger > span:not(.burger-label) {
-  position: absolute;
-  left: 0.85rem;
+.burger-icon {
+  position: relative;
   width: 1.05rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+.burger-icon > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
   height: 2px;
   background: currentColor;
   transition:
     transform 0.35s var(--ease),
     top 0.35s var(--ease);
 }
-.burger > span:nth-child(1) {
-  top: calc(50% - 4px);
+.burger-icon > span:first-child {
+  top: 1px;
 }
-.burger > span:nth-child(2) {
-  top: calc(50% + 2px);
+.burger-icon > span:last-child {
+  top: calc(100% - 3px);
 }
-.burger.is-open > span:nth-child(1) {
+.burger.is-open .burger-icon > span {
   top: calc(50% - 1px);
+}
+.burger.is-open .burger-icon > span:first-child {
   transform: rotate(45deg);
 }
-.burger.is-open > span:nth-child(2) {
-  top: calc(50% - 1px);
+.burger.is-open .burger-icon > span:last-child {
   transform: rotate(-45deg);
 }
-/* Phones: the menu button is icon-only so the name keeps one line. */
+/* Phones: icon-only, so the name keeps one line. */
 @media (max-width: 479px) {
   .burger {
-    width: 2.25rem;
     padding: 0;
   }
   .burger-label {
@@ -285,22 +295,187 @@ html.studio-page {
   }
 }
 
+/* Full-screen menu. Sits above the photo dock, below the nav bar.
+   Content starts under the bar; "safe center" centres it when it fits
+   and falls back to the top when it doesn't, so nothing slides under the bar. */
 .menu {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 45;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--paper);
+}
+/* One right-aligned panel under the menu button: links, a hairline, socials.
+   Type and spacing scale with both width and height, so it fits a 320×568
+   phone and fills a TV without changing shape. */
+/* Content sits just under the bar. From tablet up: knight's tour left, links right. */
+.menu-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  align-items: start;
+  align-content: start;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  min-height: 100%;
+  padding-top: calc(var(--nav-h) + clamp(0.75rem, 2.5vh, 2rem));
+  padding-bottom: clamp(1.5rem, 5vh, 4rem);
+  /* right edge = the menu button: gutter + the bar's inner padding and border */
+  padding-right: calc(var(--gutter) + 0.4rem + 1px);
+}
+@media (min-width: 768px) {
+  .menu-inner {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* ---------- knight's tour ----------
+   Phones: below the links, filling the height that is left (container units),
+   right-aligned with the links. Tablet up: beside the links. */
+.tour {
+  order: 2;
+  justify-self: stretch;
+  align-self: stretch;
+  min-height: 0;
+  container-type: size;
+}
+.tour-fit {
+  /* largest square that fits the box, minus the caption line */
+  width: min(100cqw, 100cqh - 2.25rem);
+  margin-left: auto;
+}
+@media (max-width: 767px) {
+  .menu-inner {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+/* Too little room left for a readable board: leave it out. */
+@container (max-height: 9rem) {
+  .tour-fit {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .tour {
+    order: 0;
+    justify-self: start;
+    align-self: start;
+    container-type: inline-size;
+    /* as big as the space allows: width share, or the height under the bar */
+    width: min(44vw, calc(100svh - var(--nav-h) - 7rem), 46rem);
+  }
+  .tour-fit {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+.tour-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  box-shadow: var(--shadow-lav);
+  container-type: inline-size;
+}
+.tour-sq {
+  position: relative;
+  display: grid;
+  place-items: start; /* move number in the corner, clear of the path through the centre */
+  transition: background-color 0.35s var(--ease);
+}
+.tour-sq.l {
+  background: var(--paper);
+}
+.tour-sq.d {
+  background: var(--paper-2);
+}
+.tour-sq.is-seen.l {
+  background: var(--lav-soft);
+}
+.tour-sq.is-seen.d {
+  background: var(--lav);
+}
+.tour-n {
+  padding: 0.6cqi 0.9cqi;
+  font-size: 2.2cqi;
+  font-weight: 700;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  animation: tour-pop 0.35s var(--ease);
+}
+@keyframes tour-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.tour-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tour-path polyline {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 0.045;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.tour-knight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 12.5%;
+  height: 12.5%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--f-chess);
+  font-size: 8.5cqi;
+  line-height: 1;
+  transition: transform 0.16s var(--ease);
+  z-index: 1;
+}
+.tour-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.menu-panel {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(1.25rem, 0.5rem + 3vh, 2.75rem);
+  max-width: 100%;
+}
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(0.1rem, 0.6vh, 0.5rem);
+  text-align: right;
 }
 .menu-link {
   display: inline-block;
-  padding-block: 0.3rem;
-  font-size: clamp(2.2rem, 1.4rem + 4vw, 4.5rem);
+  padding-block: 0.15rem;
+  font-size: clamp(1.75rem, min(1.1rem + 4vw, 8.5svh), 5.5rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.045em;
   color: var(--ink-3);
-  background: linear-gradient(var(--lav), var(--lav)) no-repeat 0 85% / 0% 0.35em;
+  /* highlighter grows from the right edge, toward the text */
+  background: linear-gradient(var(--lav), var(--lav)) no-repeat 100% 85% / 0% 0.35em;
   transition:
     color 0.25s var(--ease),
     background-size 0.35s var(--ease);
@@ -311,6 +486,17 @@ html.studio-page {
   color: var(--ink);
   background-size: 100% 0.35em;
   outline: none;
+}
+.menu-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem clamp(1rem, 2vw, 2rem);
+  align-self: stretch;
+  padding-top: clamp(1rem, 2.5vh, 1.75rem);
+  border-top: 1px solid var(--line-strong);
+  font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.125rem);
+  font-weight: 600;
 }
 
 /* ==================================================================
@@ -558,19 +744,20 @@ html.studio-page {
 .act-cell {
   display: block;
   aspect-ratio: 1;
-  background: var(--paper-3);
+  background: color-mix(in srgb, var(--paper-3) 70%, var(--paper));
 }
+/* Every active day is clearly filled; the busiest quarter is deep violet. */
 .act-cell.lv-1 {
-  background: color-mix(in srgb, var(--signal) 30%, var(--paper));
+  background: color-mix(in srgb, var(--signal) 45%, var(--paper));
 }
 .act-cell.lv-2 {
-  background: color-mix(in srgb, var(--signal) 52%, var(--paper));
+  background: color-mix(in srgb, var(--signal) 68%, var(--paper));
 }
 .act-cell.lv-3 {
-  background: color-mix(in srgb, var(--signal) 76%, var(--paper));
+  background: var(--signal);
 }
 .act-cell.lv-4 {
-  background: var(--signal);
+  background: color-mix(in srgb, var(--signal) 62%, var(--ink));
 }
 .act-cell.is-hover {
   box-shadow: 0 0 0 2px var(--ink);
@@ -1262,7 +1449,7 @@ html.studio-page {
 }
 
 /* ==================================================================
-   Portrait dock ("Wanna see how I look?")
+   Portrait dock ("Beyond the browser")
 ================================================================== */
 
 .portrait-dock {
@@ -1390,19 +1577,32 @@ html.studio-page {
   color: var(--ink);
 }
 
-/* Narrow phones: initials instead of the full name in the bar */
+/* The full name always shows on one line; on narrow phones the bar tightens so it fits. */
 .nav-name {
   white-space: nowrap;
 }
-.nav-initials {
-  display: none;
-}
-@media (max-width: 359px) {
-  .nav-name {
-    display: none;
+@media (max-width: 379px) {
+  .navbar {
+    gap: 0.5rem;
+    padding-left: 0.75rem;
   }
-  .nav-initials {
-    display: inline;
+  .nav-name {
+    font-size: 0.875rem;
+  }
+  .studio .nav-icon {
+    width: 1.9rem;
+  }
+}
+@media (max-width: 339px) {
+  .navbar {
+    gap: 0.35rem;
+    padding-left: 0.6rem;
+  }
+  .studio .nav-icon {
+    width: 1.7rem;
+  }
+  .burger {
+    margin-left: 0.15rem;
   }
 }
 
@@ -1633,18 +1833,15 @@ html.studio-page {
     font-size: 0.75rem;
   }
 
-  /* Photo dock: a small chip in the corner, out of the reading column.
+  /* Photo dock: a compact chip at the bottom centre.
      (.studio prefix: Tailwind utilities on the same elements load later.) */
-  .studio .dock-wrap {
-    justify-content: flex-end;
-  }
   .studio .dock-label {
     display: none;
   }
   .studio .portrait-dock {
     width: auto;
   }
-  .portrait-dock > span:first-child {
+  .portrait-dock > .dock-frame {
     width: 2.25rem;
     height: 2.25rem;
     margin: 0.35rem;
@@ -1662,4 +1859,38 @@ html.studio-page {
     width: 2.5rem;
     height: 2.5rem;
   }
+}
+
+/* ==================================================================
+   Photo invitation (pops up on every visit)
+================================================================== */
+
+.photo-prompt {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 22rem);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-lav);
+  text-align: center;
+}
+.photo-prompt-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  height: min(42svh, 17rem);
+  margin-inline: auto;
+}
+/* label set across the sealed frame, slightly askew */
+.photo-prompt-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transform: translate(-50%, -50%) rotate(-6deg);
 }
