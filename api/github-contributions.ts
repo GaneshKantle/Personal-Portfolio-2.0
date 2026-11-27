@@ -1,16 +1,11 @@
-import { fetchGithubContributions } from "../shared/githubContributions";
+import { loadContributions } from "../shared/githubContributions";
 
 const GITHUB_USER = "GaneshKantle";
 
 // Vercel serverless function: GET /api/github-contributions
 export async function GET() {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    return Response.json({ error: "GITHUB_TOKEN is not configured" }, { status: 500 });
-  }
-
   try {
-    const data = await fetchGithubContributions(GITHUB_USER, token);
+    const data = await loadContributions(GITHUB_USER, process.env.GITHUB_TOKEN);
     return Response.json(data, {
       headers: {
         // Cache at Vercel's edge for 1h, serve stale for up to a day while refreshing

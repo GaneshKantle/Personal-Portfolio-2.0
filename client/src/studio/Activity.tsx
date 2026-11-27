@@ -40,7 +40,7 @@ function useContributions() {
     (async () => {
       for (const url of SOURCES) {
         try {
-          const res = await fetch(url);
+          const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
           if (!res.ok) continue;
           const json = (await res.json()) as Payload;
           if (!Array.isArray(json?.contributions)) continue;

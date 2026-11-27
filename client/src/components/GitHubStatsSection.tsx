@@ -15,7 +15,7 @@ async function fetchContributions(): Promise<ContributionsResponse> {
   let lastError: unknown;
   for (const url of CONTRIBUTIONS_APIS) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
       if (!res.ok) throw new Error(`Stats request failed (${res.status})`);
       const data = (await res.json()) as ContributionsResponse;
       if (!Array.isArray(data.contributions)) throw new Error("Bad stats payload");
