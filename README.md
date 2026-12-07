@@ -33,7 +33,7 @@ Welcome to **Personal-Portfolio-2.0**, a modern and professional solution for de
 
 - **Key Value Propositions:**
   - **Modern Design:** Sleek, professional, and responsive layout.
-  - **TypeScript Powered:** Built with TypeScript for robustness and maintainability.
+  - **TypeScript Powered:** Built with TypeScript for robustness and maintainability
   - **Customizable:** Easily adaptable to fit your personal branding.
   - **Live Demo:** [Check it out here](https://ganesh-portfolio-dusky.vercel.app/)
 
